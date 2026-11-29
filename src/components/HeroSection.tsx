@@ -36,7 +36,9 @@ export default function HeroSection() {
   return (
     <>
       {/* Full-screen video, kept clear of copy so the footage reads brightly */}
-      <section className="relative min-h-screen overflow-hidden bg-maroon-dark">
+      {/* On phones the landscape clip is cropped hard in a tall portrait box and the
+          headline sits a full screen below it, so keep the video shorter there. */}
+      <section className="relative h-[62svh] min-h-[420px] md:h-auto md:min-h-screen overflow-hidden bg-maroon-dark">
         <video
           ref={videoRef}
           src="/hero-video.mp4"

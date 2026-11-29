@@ -213,7 +213,7 @@ export default function FAQs() {
       </section>
 
       {/* Category filters */}
-      <div className="sticky top-16 z-20 border-b border-border bg-white/95 backdrop-blur-sm">
+      <div className="sticky top-20 md:top-24 z-20 border-b border-border bg-white/95 backdrop-blur-sm">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-2 py-3 overflow-x-auto"
           style={{ scrollbarWidth: "none" }}>
           <button onClick={() => setActiveCategory("all")}

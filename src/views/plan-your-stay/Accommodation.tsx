@@ -592,7 +592,7 @@ export default function Accommodation() {
       </section>
 
       {/* Quick Jump */}
-      <div className="sticky top-16 z-20 border-b border-border bg-white/95 backdrop-blur-sm">
+      <div className="sticky top-20 md:top-24 z-20 border-b border-border bg-white/95 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 py-2.5 overflow-x-auto">
           <span className="font-body text-xs text-sage uppercase tracking-widest font-semibold whitespace-nowrap mr-2">Jump to:</span>
           {/* Single "Double Sharing/Triple sharing" jump link — the AC variant sits right

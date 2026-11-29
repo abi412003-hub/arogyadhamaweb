@@ -226,13 +226,15 @@ export default function Schedule() {
       </section>
 
       {/* Legend */}
-      <div className="border-b border-border bg-white py-4 sticky top-16 z-10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-wrap gap-3 items-center">
-          <span className="font-body text-xs font-semibold text-sage uppercase tracking-widest mr-2">Activity Types:</span>
+      {/* Legend: one swipeable row on phones (not sticky, to save screen height) */}
+      <div className="border-b border-border bg-white py-3 md:py-4 md:sticky md:top-24 z-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-nowrap md:flex-wrap gap-3 items-center overflow-x-auto"
+          style={{ scrollbarWidth: "none" }}>
+          <span className="font-body text-xs font-semibold text-sage uppercase tracking-widest mr-2 whitespace-nowrap">Activity Types:</span>
           {LEGEND.map((l) => {
             const s = CATEGORY_STYLES[l.key];
             return (
-              <div key={l.key} className="flex items-center gap-1.5">
+              <div key={l.key} className="flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
                 <div className="w-2.5 h-2.5 rounded-full" style={{ background: s.dot }} />
                 <span className="font-body text-xs text-forest/70">{l.label}</span>
               </div>
@@ -265,7 +267,7 @@ export default function Schedule() {
                   </div>
                 )}
 
-                <motion.div className="relative flex gap-6 mb-5"
+                <motion.div className="relative flex gap-4 sm:gap-6 mb-5"
                   initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.5, delay: 0.05 }}>
 

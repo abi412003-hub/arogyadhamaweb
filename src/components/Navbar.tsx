@@ -81,6 +81,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const location = useLocation();
   const { profile } = useParticipant();
 
@@ -95,6 +96,20 @@ export default function Navbar() {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  // While the full-screen menu is open, stop the page behind it from scrolling,
+  // and collapse any expanded section once it closes.
+  useEffect(() => {
+    if (!mobileOpen) {
+      setMobileExpanded(null);
+      return;
+    }
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
 
   const isTransparent = isHome && !scrolled;
 
@@ -229,22 +244,67 @@ export default function Navbar() {
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
-              {navItems.map((item, i) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 }}
-                >
-                  <Link
-                    to={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="block py-3 border-b border-maroon-light/30 font-display text-xl text-cream hover:text-gold transition-colors"
+              {navItems.map((item, i) => {
+                const hasChildren = !!item.children && item.children.length > 0;
+                const expanded = mobileExpanded === item.label;
+                return (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="border-b border-maroon-light/30"
                   >
-                    {item.label}
-                  </Link>
-                </motion.div>
-              ))}
+                    <div className="flex items-center">
+                      <Link
+                        to={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex-1 block py-3 font-display text-xl text-cream hover:text-gold transition-colors"
+                      >
+                        {item.label}
+                      </Link>
+                      {hasChildren && (
+                        <button
+                          type="button"
+                          onClick={() => setMobileExpanded(expanded ? null : item.label)}
+                          aria-expanded={expanded}
+                          aria-label={`Show ${item.label} pages`}
+                          className="p-3 -mr-3 text-cream/70 hover:text-gold transition-colors"
+                        >
+                          <ChevronDown
+                            size={20}
+                            className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                      )}
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {hasChildren && expanded && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pb-3">
+                            {item.children!.map((child) => (
+                              <Link
+                                key={child.href}
+                                to={child.href}
+                                onClick={() => setMobileOpen(false)}
+                                className="block py-2.5 pl-4 border-l border-gold/30 font-body text-base text-cream/80 hover:text-gold transition-colors"
+                              >
+                                {child.label}
+                              </Link>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                );
+              })}
             </div>
 
 
