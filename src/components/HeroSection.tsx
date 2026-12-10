@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@/lib/router-compat";
 import { ChevronDown } from "lucide-react";
@@ -23,6 +23,17 @@ const stats = [
 
 export default function HeroSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  // The hero alternates: the video plays to its end, then the PM-visit photos
+  // slide in the same box (2 s each), then the video starts again.
+  const [phase, setPhase] = useState<"video" | "photos">("video");
+  const [loadPhotos, setLoadPhotos] = useState(false);
+  const restartVideo = useCallback(() => {
+    setPhase("video");
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = 0;
+    v.play().catch(() => {});
+  }, []);
   // The SSR video autoplays before React hydrates, so its loadedmetadata/play
   // events fire too early — set the rate on mount (and keep it across loops).
   useEffect(() => {
@@ -45,10 +56,13 @@ export default function HeroSection() {
           src="/hero-video.mp4"
           poster="/hero-poster.jpg"
           autoPlay
-          loop
           muted
           playsInline
           preload="auto"
+          onEnded={() => setPhase("photos")}
+          onTimeUpdate={(e) => {
+            if (!loadPhotos && e.currentTarget.currentTime > 2) setLoadPhotos(true);
+          }}
           className="absolute inset-0 w-full h-full object-cover"
           style={{
             backgroundImage: "url(/hero-poster.jpg)",
@@ -57,6 +71,9 @@ export default function HeroSection() {
             filter: "brightness(1.1) saturate(1.06)",
           }}
         />
+
+        {/* After the video ends: the Hon'ble PM's 2026 visit photos, same box */}
+        <PmVisitShowcase active={phase === "photos"} loadPhotos={loadPhotos} onDone={restartVideo} />
 
         {/* Thin top gradient only — keeps the transparent navbar legible over bright frames */}
         <div
@@ -69,7 +86,7 @@ export default function HeroSection() {
 
         {/* Scroll indicator — now the only cue to scroll past the video */}
         <motion.div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+          className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 transition-opacity duration-500 ${phase === "photos" ? "opacity-0" : "opacity-100"}`}
           animate={{ y: [0, 6, 0] }}
           transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
         >
@@ -79,9 +96,6 @@ export default function HeroSection() {
           <ChevronDown size={20} className="text-gold drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]" />
         </motion.div>
       </section>
-
-      {/* Hon'ble PM's 2026 visit: auto-sliding photos, same box as the video */}
-      <PmVisitShowcase />
 
       {/* Intro block — moved off the video so the footage stays unobstructed.
           Extra bottom padding absorbs the -mt-16 overlap from QuickActions. */}

@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FELICITATIONS } from "@/lib/felicitations";
 
 // Duplicate the list so the row can loop seamlessly during auto-scroll.
@@ -11,14 +10,8 @@ export default function FelicitationsGallery() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
 
-  function scroll(dir: number) {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: dir * 340, behavior: "smooth" });
-    }
-  }
-
   // Continuous auto-scroll (marquee) driven by requestAnimationFrame so the
-  // native scrollLeft — and therefore the arrows and manual scroll — keep working.
+  // native scrollLeft — and therefore manual scroll — keeps working.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -61,24 +54,6 @@ export default function FelicitationsGallery() {
           </p>
         </motion.div>
 
-        {/* Scroll controls */}
-        <div className="flex items-center justify-end gap-2 mb-6">
-          <button
-            onClick={() => scroll(-1)}
-            className="w-10 h-10 rounded-full border border-forest/20 flex items-center justify-center text-forest/60 hover:text-forest hover:border-forest/50 transition-all"
-            aria-label="Scroll left"
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            onClick={() => scroll(1)}
-            className="w-10 h-10 rounded-full border border-forest/20 flex items-center justify-center text-forest/60 hover:text-forest hover:border-forest/50 transition-all"
-            aria-label="Scroll right"
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-
         {/* Horizontal auto-scrolling row (pauses on hover) */}
         <div
           ref={scrollRef}
@@ -112,7 +87,7 @@ export default function FelicitationsGallery() {
 
         {/* Scroll hint */}
         <p className="font-body text-xs text-sage/60 text-center mt-4">
-          Hover to pause · use the arrows to browse
+          Hover to pause
         </p>
       </div>
     </section>
