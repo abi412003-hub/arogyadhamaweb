@@ -9,6 +9,11 @@ const FADE_MS = 700;
 
 const COUNT = PM_VISIT_2026.length;
 
+// Fades every edge of a photo over its outer 7%, so where the photo doesn't
+// fill the hero box it blends into the gradient fill instead of a hard line.
+const PHOTO_EDGE_MASK =
+  "linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%)";
+
 interface Props {
   /** True while the hero is in its photo phase (after the video has ended). */
   active: boolean;
@@ -72,7 +77,8 @@ export default function PmVisitShowcase({ active, loadPhotos, onDone }: Props) {
     >
       {showImages && (
         <>
-          {/* Soft blurred copy of the current photo behind the contained one */}
+          {/* Fill for the bands the photo can't cover: a blurred copy of the
+              current photo, toned into the site's maroon by the gradient above it */}
           {PM_VISIT_2026.map((p, i) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -82,12 +88,20 @@ export default function PmVisitShowcase({ active, loadPhotos, onDone }: Props) {
               aria-hidden="true"
               className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-700"
               style={{
-                filter: "blur(36px) saturate(1.1)",
+                filter: "blur(28px) saturate(1.1)",
                 transform: "scale(1.15)",
-                opacity: i === index ? 0.28 : 0,
+                opacity: i === index ? 0.6 : 0,
               }}
             />
           ))}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, transparent 40%, hsl(var(--maroon-dark) / 0.65) 100%), linear-gradient(135deg, hsl(var(--maroon-dark) / 0.55) 0%, hsl(var(--maroon) / 0.35) 55%, hsl(345 35% 20% / 0.55) 100%)",
+            }}
+          />
 
           {/* Sliding strip */}
           <div
@@ -100,15 +114,31 @@ export default function PmVisitShowcase({ active, loadPhotos, onDone }: Props) {
             }}
           >
             {PM_VISIT_2026.map((p) => (
+              // The slide is a size container so the photo can take the largest
+              // size that fits the hero box (full height or full width), uncropped.
+              // On phones the short landscape photo sits between navbar and caption.
               <div
                 key={p.src}
-                className="w-full h-full flex-shrink-0 flex items-center justify-center px-3 sm:px-8 pt-20 md:pt-28 pb-28 md:pb-36"
+                className="w-full h-full flex-shrink-0 flex items-center justify-center pt-20 pb-24 md:p-0"
+                style={{ containerType: "size" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={p.src}
                   alt={p.caption}
-                  className="max-w-full max-h-full w-auto h-auto object-contain rounded-xl shadow-2xl"
+                  width={p.width}
+                  height={p.height}
+                  className="block max-w-none"
+                  style={{
+                    aspectRatio: `${p.width} / ${p.height}`,
+                    width: `min(100cqw, calc(100cqh * ${(p.width / p.height).toFixed(4)}))`,
+                    height: "auto",
+                    // Soft edges so the photo melts into the gradient fill.
+                    maskImage: PHOTO_EDGE_MASK,
+                    WebkitMaskImage: PHOTO_EDGE_MASK,
+                    maskComposite: "intersect",
+                    WebkitMaskComposite: "source-in",
+                  }}
                 />
               </div>
             ))}
