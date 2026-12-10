@@ -1,11 +1,15 @@
+import { PM_VISIT_2026 } from "@/lib/pm-visit-2026";
+
 export interface Felicitation {
   src: string;
   caption: string;
 }
 
 // Felicitations & notable-visitor photographs, extracted from the legacy
-// arogyadhama.com gallery. Images live in /public/felicitations/.
+// arogyadhama.com gallery (newest first: the PM's 2026 visit leads).
+// Images live in /public/felicitations/.
 export const FELICITATIONS: Felicitation[] = [
+  ...PM_VISIT_2026,
   { src: "/felicitations/01.png", caption: "2017 – Dr. K Kasturirangan, Former Chairman of ISRO" },
   { src: "/felicitations/02.png", caption: "2017 – Guru Gaurava Samarpanam, Pujya Baba Ramdevji" },
   { src: "/felicitations/03.png", caption: "2016 – Shri K E Ramesh Kumar, Health & Family Welfare Minister, GoK" },

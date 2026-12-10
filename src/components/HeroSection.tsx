@@ -3,6 +3,7 @@ import { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@/lib/router-compat";
 import { ChevronDown } from "lucide-react";
+import PmVisitShowcase from "@/components/PmVisitShowcase";
 
 // The hero clip plays a little fast; slow it so visitors can take in the opening.
 const HERO_PLAYBACK_RATE = 0.7;
@@ -78,6 +79,9 @@ export default function HeroSection() {
           <ChevronDown size={20} className="text-gold drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]" />
         </motion.div>
       </section>
+
+      {/* Hon'ble PM's 2026 visit: auto-sliding photos, same box as the video */}
+      <PmVisitShowcase />
 
       {/* Intro block — moved off the video so the footage stays unobstructed.
           Extra bottom padding absorbs the -mt-16 overlap from QuickActions. */}

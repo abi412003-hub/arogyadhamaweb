@@ -5,6 +5,14 @@ import { ChevronLeft, ChevronRight, Award } from "lucide-react";
 
 const VISITORS = [
   {
+    year: "2026",
+    name: "Shri Narendra Modi",
+    title: "Hon'ble Prime Minister of India",
+    context: "The Hon'ble Prime Minister visited Prashanti Kutiram as Chief Guest of its Golden Jubilee Celebrations and the Birth Centenary Commemoration of Manananeeya H. V. Sheshadri Ji, honouring five decades of Arogyadhama's healing mission.",
+    isAward: false,
+    color: "hsl(43 89% 38%)",
+  },
+  {
     year: "2016",
     name: "Padma Shri to Dr. H R Nagendra",
     title: "Padma Shri Award — India's 4th Highest Civilian Honour",
