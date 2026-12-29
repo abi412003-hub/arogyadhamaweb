@@ -2,6 +2,7 @@
 import { Link } from "@/lib/router-compat";
 import { Phone, Mail, MapPin, Facebook, Youtube, Instagram, Twitter } from "lucide-react";
 import logoMark from "@/assets/arogyadhama-logo.png";
+import VisitorCount from "@/components/VisitorCount";
 import { MAPS_DIR_URL } from "@/lib/location";
 
 function LotusIcon({ className = "" }: { className?: string }) {
@@ -166,6 +167,7 @@ export default function Footer() {
           <p className="font-body text-xs text-cream/40 text-center">
             © 2026 Arogyadhama, S-VYASA, Bengaluru. All Rights Reserved.
           </p>
+          <VisitorCount />
           <div className="flex items-center gap-4">
             <Link to="/contact" className="font-body text-xs text-cream/40 hover:text-gold transition-colors">Privacy Policy</Link>
             <Link to="/contact" className="font-body text-xs text-cream/40 hover:text-gold transition-colors">Terms of Service</Link>

@@ -111,6 +111,17 @@ export async function getList(
   return Array.isArray(data) ? data : [];
 }
 
+/** How many documents match, e.g. {status: "Open"}. */
+export async function countDocs(
+  doctype: string,
+  filters: Record<string, unknown>,
+): Promise<number> {
+  const q = new URLSearchParams({ doctype, filters: JSON.stringify(filters) });
+  const data = await frappeRequest("GET", `/api/method/frappe.client.get_count?${q}`);
+  if (typeof data?.message !== "number") throw new FrappeError("ERPNext gave no count.", 502);
+  return data.message;
+}
+
 /** Update fields on an existing document. Returns the updated doc. */
 export async function updateDoc(
   doctype: string,
