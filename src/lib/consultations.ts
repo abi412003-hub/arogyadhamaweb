@@ -34,9 +34,6 @@ const FIELDS = [
   { fieldname: "cb_progress", fieldtype: "Column Break" },
   { fieldname: "completed_at", fieldtype: "Datetime", label: "Completed At", read_only: 1 },
   { fieldname: "completed_by", fieldtype: "Data", label: "Completed By", read_only: 1 },
-  { fieldname: "rescheduled_from", fieldtype: "Date", label: "Cancelled On, Moved From", read_only: 1 },
-  { fieldname: "rescheduled_by", fieldtype: "Data", label: "Cancelled By", read_only: 1 },
-  { fieldname: "rescheduled_notice_at", fieldtype: "Datetime", label: "Patient Emailed At", read_only: 1 },
 ];
 
 async function ensureForm(): Promise<void> {
@@ -62,16 +59,10 @@ const formReady = () => (form ??= ensureForm().catch((e) => { form = null; throw
 async function takenSlots(kind: ConsultationKind, from: string): Promise<Taken[]> {
   const rows = await getList(DOCTYPE, {
     filters: [["consult_date", ">=", from], ["consultation_type", "=", CONSULTATION_KINDS[kind].type]],
-    // All fields: reception adds "rescheduled_from" when it first cancels a day.
-    fields: ["*"],
+    fields: ["name", "consult_date"],
     limit: 100,
   });
-  return rows.map((r) => ({
-    name: String(r.name),
-    day: String(r.consult_date).slice(0, 10),
-    completed: r.status === "Completed",
-    movedFrom: r.rescheduled_from ? String(r.rescheduled_from).slice(0, 10) : undefined,
-  }));
+  return rows.map((r) => ({ name: String(r.name), day: String(r.consult_date).slice(0, 10) }));
 }
 
 export async function currentAvailability(kind: ConsultationKind): Promise<Availability> {

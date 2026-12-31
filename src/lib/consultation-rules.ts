@@ -42,32 +42,22 @@ export interface Availability {
   today: string;
   tomorrow: string;
   todayFull: boolean;
-  /** Reception cancelled today and moved its patients to tomorrow. */
-  cancelled: boolean;
-  /** Today is full and not every consultation of today is completed yet. */
-  waiting: boolean;
-  /** The one day that can be booked now: today, tomorrow once today is full and completed, or neither. */
+  /** The one day that can be booked now: today, tomorrow once today is full, or neither. */
   open: string | null;
 }
 
-/** One booking already made. */
+/** One booking already made: its name and its day. */
 export interface Taken {
   name: string;
   day: string;
-  completed?: boolean;
-  /** The day it was cancelled on, when reception moved it. */
-  movedFrom?: string;
 }
 
 /** `taken` holds the bookings of this one kind. */
 export function availability(kind: ConsultationKind, taken: readonly Taken[], today: string): Availability {
   const tomorrow = nextDay(today);
   const todayFull = freeSlots(kind, taken, today).length === 0;
-  const cancelled = taken.some((t) => t.movedFrom === today);
-  // Until all of today's are completed the day may still be cancelled, and its patients need tomorrow's places.
-  const waiting = !cancelled && todayFull && taken.some((t) => t.day === today && !t.completed);
-  const open = cancelled || waiting ? null : !todayFull ? today : freeSlots(kind, taken, tomorrow).length ? tomorrow : null;
-  return { today, tomorrow, todayFull, cancelled, waiting, open };
+  const open = !todayFull ? today : freeSlots(kind, taken, tomorrow).length ? tomorrow : null;
+  return { today, tomorrow, todayFull, open };
 }
 
 /** "OC-2026-12-31-DIDI-1" */
