@@ -130,3 +130,26 @@ export async function updateDoc(
 ): Promise<Record<string, any>> {
   return frappeRequest("PUT", resource(doctype, name), patch);
 }
+
+/** Store a file in Frappe, private, attached to a document. */
+export async function uploadFile(file: {
+  name: string;
+  mime: string;
+  bytes: Uint8Array;
+  doctype: string;
+  docname: string;
+}): Promise<void> {
+  if (!erpnextConfigured()) throw new FrappeError("ERPNext is not configured.", 503);
+  const form = new FormData();
+  form.append("file", new Blob([file.bytes as unknown as BlobPart], { type: file.mime }), file.name);
+  form.append("is_private", "1");
+  form.append("doctype", file.doctype);
+  form.append("docname", file.docname);
+  const res = await fetch(`${ERPNEXT_URL!.replace(/\/$/, "")}/api/method/upload_file`, {
+    method: "POST",
+    headers: { Accept: "application/json", Authorization: `token ${ERPNEXT_API_KEY}:${ERPNEXT_API_SECRET}` },
+    body: form,
+    cache: "no-store",
+  });
+  if (!res.ok) throw new FrappeError(`ERPNext upload failed: HTTP ${res.status}`, res.status);
+}

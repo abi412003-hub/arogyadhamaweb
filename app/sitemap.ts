@@ -40,6 +40,8 @@ const ROUTES = [
   "/patient-stories",
   "/contact",
   "/book-now",
+  "/online-consultation/didi",
+  "/online-consultation/doctor",
   "/our-team",
 ];
 

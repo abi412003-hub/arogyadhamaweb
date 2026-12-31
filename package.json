@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "check:consultations": "node --import ./scripts/ts-ext-hook.mjs scripts/check-consultations.mjs",
     "check:handoff": "node scripts/check-handoff.mjs",
     "check:stay-booking": "node --import ./scripts/ts-ext-hook.mjs scripts/check-stay-booking.mjs"
   },

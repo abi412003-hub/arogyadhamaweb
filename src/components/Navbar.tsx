@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ChevronDown } from "lucide-react";
 import logoMark from "@/assets/arogyadhama-logo.png";
 import AccountMenu from "@/components/AccountMenu";
+import ConsultationMenu, { CONSULTATION_LINKS } from "@/components/ConsultationMenu";
 import { useParticipant } from "@/hooks/useParticipant";
 
 const navItems = [
@@ -199,10 +200,12 @@ export default function Navbar() {
 
           {/* CTA + Mobile toggle */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <AccountMenu transparent={isTransparent} />
+            <ConsultationMenu transparent={isTransparent} />
+            {/* Only someone still signed in from before sees their account. */}
+            {profile && <AccountMenu />}
             <Link
               to="/book-now"
-              className="hidden lg:block bg-gold text-forest-dark font-body font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-gold-light transition-colors shadow-gold"
+              className="xl:whitespace-nowrap hidden lg:block bg-gold text-forest-dark font-body font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-gold-light transition-colors shadow-gold"
             >
               Book Now
             </Link>
@@ -309,7 +312,20 @@ export default function Navbar() {
 
 
             <div className="p-6 border-t border-maroon-light/30 space-y-3">
-              {profile ? (
+              <p className="font-body text-xs font-semibold text-gold-light">Online Tele Consultation</p>
+              <div className="grid grid-cols-2 gap-3">
+                {CONSULTATION_LINKS.map((c) => (
+                  <Link
+                    key={c.to}
+                    to={c.to}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center text-center border border-cream/30 text-cream font-body text-sm font-semibold px-2 py-3 rounded-xl hover:bg-white/10 transition-colors"
+                  >
+                    {c.title}
+                  </Link>
+                ))}
+              </div>
+              {profile && (
                 <Link
                   to="/profile"
                   onClick={() => setMobileOpen(false)}
@@ -317,23 +333,6 @@ export default function Navbar() {
                 >
                   My Dashboard
                 </Link>
-              ) : (
-                <div className="grid grid-cols-2 gap-3">
-                  <Link
-                    to="/account?tab=login"
-                    onClick={() => setMobileOpen(false)}
-                    className="text-center border border-cream/30 text-cream font-body font-semibold py-3 rounded-xl hover:bg-white/10 transition-colors"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/account?tab=register"
-                    onClick={() => setMobileOpen(false)}
-                    className="text-center border border-gold/50 text-gold-light font-body font-semibold py-3 rounded-xl hover:bg-gold/10 transition-colors"
-                  >
-                    Register
-                  </Link>
-                </div>
               )}
               <Link
                 to="/book-now"
