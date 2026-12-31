@@ -1,5 +1,6 @@
 // The rules of an online consultation, shared by the form and the server. Pure: no imports.
 
+/** For each kind: four with Didi and four with a doctor. */
 export const CONSULTATIONS_PER_DAY = 4;
 
 export const CONSULTATION_KINDS = {
@@ -45,17 +46,31 @@ export interface Availability {
   open: string | null;
 }
 
-/** `taken` holds the slot names in use, "OC-2026-12-31-1". */
-export function availability(taken: ReadonlySet<string>, today: string): Availability {
+/** One booking already made: its name and its day. */
+export interface Taken {
+  name: string;
+  day: string;
+}
+
+/** `taken` holds the bookings of this one kind. */
+export function availability(kind: ConsultationKind, taken: readonly Taken[], today: string): Availability {
   const tomorrow = nextDay(today);
-  const todayFull = freeSlots(taken, today).length === 0;
-  const open = !todayFull ? today : freeSlots(taken, tomorrow).length ? tomorrow : null;
+  const todayFull = freeSlots(kind, taken, today).length === 0;
+  const open = !todayFull ? today : freeSlots(kind, taken, tomorrow).length ? tomorrow : null;
   return { today, tomorrow, todayFull, open };
 }
 
-export const slotName = (day: string, n: number): string => `OC-${day}-${n}`;
-export const freeSlots = (taken: ReadonlySet<string>, day: string): string[] =>
-  Array.from({ length: CONSULTATIONS_PER_DAY }, (_, i) => slotName(day, i + 1)).filter((s) => !taken.has(s));
+/** "OC-2026-12-31-DIDI-1" */
+export const slotName = (kind: ConsultationKind, day: string, n: number): string => `OC-${day}-${kind.toUpperCase()}-${n}`;
+
+/** Counted by booking, not only by name: the first ones were named "OC-2026-12-31-1", without a kind. */
+export function freeSlots(kind: ConsultationKind, taken: readonly Taken[], day: string): string[] {
+  const held = taken.filter((t) => t.day === day);
+  const names = new Set(held.map((t) => t.name));
+  return Array.from({ length: CONSULTATIONS_PER_DAY }, (_, i) => slotName(kind, day, i + 1))
+    .filter((s) => !names.has(s))
+    .slice(0, Math.max(0, CONSULTATIONS_PER_DAY - held.length));
+}
 
 export interface ConsultationForm {
   name: string;

@@ -105,14 +105,14 @@ function Registration({ kind }: { kind: ConsultationKind }) {
   const load = useCallback(async () => {
     setLoadError("");
     try {
-      const res = await fetch("/api/consultations", { cache: "no-store" });
+      const res = await fetch(`/api/consultations?kind=${kind}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setDays(data as Availability);
     } catch {
       setLoadError(NO_ANSWER);
     }
-  }, []);
+  }, [kind]);
   useEffect(() => void load(), [load]);
 
   const set = (key: keyof ConsultationForm, value: string) => {
@@ -250,7 +250,7 @@ function Registration({ kind }: { kind: ConsultationKind }) {
           <CalendarX size={44} className="text-maroon mx-auto mb-4" />
           <h2 className="font-display font-bold text-forest text-2xl">Fully booked for today and tomorrow</h2>
           <p className="font-body text-forest/75 mt-3 max-w-lg mx-auto leading-relaxed">
-            All online consultations for {longDay(days.today)} and {longDay(days.tomorrow)} have been taken. Registration opens again
+            All {CONSULTATION_KINDS[kind].title} places for {longDay(days.today)} and {longDay(days.tomorrow)} have been taken. Registration opens again
             tomorrow. For help before then, please call{" "}
             <a href="tel:+919972871777" className="font-semibold text-maroon whitespace-nowrap">{PHONE}</a>.
           </p>
@@ -270,7 +270,7 @@ function Registration({ kind }: { kind: ConsultationKind }) {
         <div className="font-body text-forest">
           {days.todayFull ? (
             <>
-              <p className="font-semibold">Online consultations for today, {longDay(days.today)}, are fully booked.</p>
+              <p className="font-semibold">{CONSULTATION_KINDS[kind].title}: all places for today, {longDay(days.today)}, are booked.</p>
               <p className="mt-1 text-sm text-forest/75">
                 You may register for tomorrow, <strong>{longDay(days.tomorrow)}</strong>, using the form below.
               </p>

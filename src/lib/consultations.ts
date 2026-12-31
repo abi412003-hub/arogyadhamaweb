@@ -1,7 +1,7 @@
 // Server-only: online consultations, kept in Frappe as "Online Consultation", one row per booking.
 //
-// The row's name is its day and slot ("OC-2026-12-31-1"), and Frappe refuses a second row of one
-// name. So a day can never hold more than its number, however many people press Submit together.
+// The row's name is its day, kind and slot ("OC-2026-12-31-DIDI-1"), and Frappe refuses a second row of one
+// name. So a day can never hold more than its number of either kind, however many people press Submit together.
 // Reception (receptionist-hub src/lib/online-consultations.ts) and the Section H interns
 // (arogyadhama-team-app api/antcc.ts) read the same rows: change the field names together.
 // The person's files are private Frappe files attached to the row.
@@ -9,7 +9,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createDoc, getDoc, getList, uploadFile } from "@/lib/erpnext";
 import {
   CONSULTATION_KINDS, MAX_FILES, ageOn, availability, freeSlots, indiaDay, storedName,
-  type Availability, type ConsultationForm, type ConsultationKind,
+  type Availability, type ConsultationForm, type ConsultationKind, type Taken,
 } from "@/lib/consultation-rules";
 
 export const DOCTYPE = "Online Consultation";
@@ -56,15 +56,19 @@ async function ensureForm(): Promise<void> {
 let form: Promise<void> | null = null;
 const formReady = () => (form ??= ensureForm().catch((e) => { form = null; throw e; }));
 
-async function takenSlots(from: string): Promise<Set<string>> {
-  const rows = await getList(DOCTYPE, { filters: [["consult_date", ">=", from]], fields: ["name"], limit: 100 });
-  return new Set(rows.map((r) => String(r.name)));
+async function takenSlots(kind: ConsultationKind, from: string): Promise<Taken[]> {
+  const rows = await getList(DOCTYPE, {
+    filters: [["consult_date", ">=", from], ["consultation_type", "=", CONSULTATION_KINDS[kind].type]],
+    fields: ["name", "consult_date"],
+    limit: 100,
+  });
+  return rows.map((r) => ({ name: String(r.name), day: String(r.consult_date).slice(0, 10) }));
 }
 
-export async function currentAvailability(): Promise<Availability> {
+export async function currentAvailability(kind: ConsultationKind): Promise<Availability> {
   await formReady();
   const today = indiaDay();
-  return availability(await takenSlots(today), today);
+  return availability(kind, await takenSlots(kind, today), today);
 }
 
 export type Booking =
@@ -78,17 +82,17 @@ export async function book(kind: ConsultationKind, day: string, f: ConsultationF
   const phone = f.phone.replace(/[\s-]/g, "");
   const full_name = f.name.trim();
   const same = await getList(DOCTYPE, {
-    filters: [["consult_date", "=", day], ["phone", "=", phone], ["full_name", "=", full_name]],
+    filters: [["consult_date", "=", day], ["consultation_type", "=", CONSULTATION_KINDS[kind].type], ["phone", "=", phone], ["full_name", "=", full_name]],
     limit: 1,
   });
-  if (same.length) return { ok: false, reason: "again", availability: availability(await takenSlots(today), today) };
+  if (same.length) return { ok: false, reason: "again", availability: availability(kind, await takenSlots(kind, today), today) };
 
   // Each turn, a slot is ours, or somebody else took it, or Frappe is failing.
   for (;;) {
-    const taken = await takenSlots(today);
-    const now = availability(taken, today);
+    const taken = await takenSlots(kind, today);
+    const now = availability(kind, taken, today);
     if (now.open !== day) return { ok: false, reason: "full", availability: now };
-    const slot = freeSlots(taken, day)[0];
+    const slot = freeSlots(kind, taken, day)[0];
     try {
       await createDoc(DOCTYPE, {
         slot, consultation_type: CONSULTATION_KINDS[kind].type, consult_date: day, status: "New",

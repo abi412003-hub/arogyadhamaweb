@@ -14,10 +14,12 @@ const failed = (e: unknown) => {
   );
 };
 
-/** Which day can be booked now. */
-export async function GET() {
+/** Which day can be booked now for `?kind=didi` or `?kind=doctor`. */
+export async function GET(req: Request) {
+  const kind = new URL(req.url).searchParams.get("kind");
+  if (!isKind(kind)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   try {
-    return NextResponse.json(await currentAvailability());
+    return NextResponse.json(await currentAvailability(kind));
   } catch (e) {
     return failed(e);
   }
