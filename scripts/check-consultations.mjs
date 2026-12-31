@@ -1,4 +1,4 @@
-// Checks the rules of online consultations: four a day of each kind, then only tomorrow, and what may be sent.
+// Checks the rules of online consultations: four a day of each kind, then tomorrow once today is completed, and what may be sent.
 import assert from "node:assert/strict";
 import {
   CONSULTATIONS_PER_DAY, ageOn, availability, fileKind, formErrors, freeSlots, indiaDay, slotName, storedName,
@@ -6,15 +6,25 @@ import {
 
 const today = "2026-12-31";
 const tomorrow = "2027-01-01";
-const row = (name, day) => ({ name, day });
-const full = (kind, day) => Array.from({ length: CONSULTATIONS_PER_DAY }, (_, i) => row(slotName(kind, day, i + 1), day));
+const row = (name, day, more) => ({ name, day, ...more });
+const full = (kind, day, more) => Array.from({ length: CONSULTATIONS_PER_DAY }, (_, i) => row(slotName(kind, day, i + 1), day, more));
 
 assert.equal(CONSULTATIONS_PER_DAY, 4);
 for (const kind of ["didi", "doctor"]) {
   assert.equal(availability(kind, [], today).open, today);
   assert.equal(availability(kind, full(kind, today).slice(1), today).open, today, "a freed place opens today again");
-  assert.deepEqual(availability(kind, full(kind, today), today), { today, tomorrow, todayFull: true, open: tomorrow });
-  assert.equal(availability(kind, [...full(kind, today), ...full(kind, tomorrow)], today).open, null);
+  const done = full(kind, today, { completed: true });
+  assert.deepEqual(availability(kind, full(kind, today), today), { today, tomorrow, todayFull: true, cancelled: false, waiting: true, open: null });
+  assert.equal(availability(kind, [...done.slice(1), full(kind, today)[0]], today).open, null, "one is still waiting");
+  assert.equal(availability(kind, done, today).open, tomorrow);
+  assert.equal(availability(kind, done.slice(1), today).open, today, "today has a place left");
+  assert.equal(availability(kind, [...done, ...full(kind, tomorrow)], today).open, null);
+  // Cancelled: closed today, and tomorrow has only the places the moved patients leave.
+  const moved = full(kind, today).slice(0, 3).map((r) => ({ ...r, day: tomorrow, movedFrom: today }));
+  assert.equal(availability(kind, moved, today).open, null);
+  assert.equal(availability(kind, moved, today).cancelled, true);
+  assert.equal(availability(kind, moved, tomorrow).open, tomorrow);
+  assert.equal(freeSlots(kind, moved, tomorrow).length, 1);
   // The first bookings, named without their kind, still count.
   const old = [1, 2, 3].map((n) => row(`OC-${today}-${n}`, today));
   assert.deepEqual(freeSlots(kind, old, today), [slotName(kind, today, 1)]);
