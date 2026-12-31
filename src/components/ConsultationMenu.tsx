@@ -38,17 +38,15 @@ export default function ConsultationMenu({ transparent }: { transparent: boolean
         aria-label="Online tele consultation"
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`flex h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 font-body text-sm font-semibold whitespace-nowrap transition-colors ${
+        className={`flex h-10 items-center justify-center gap-1.5 rounded-lg border px-2 sm:px-2.5 min-[1480px]:px-3 font-body text-sm font-semibold whitespace-nowrap transition-colors ${
           transparent ? "border-cream/50 text-cream hover:bg-white/10" : "border-maroon/25 text-maroon hover:bg-maroon/5"
         }`}
       >
         <Video size={18} className="hidden sm:block" />
-        <span className="text-left text-[11px] leading-[1.2] sm:text-xs sm:leading-[1.2] lg:hidden xl:inline">
-          Online Tele
-          <br />
-          Consultation
+        <span className="text-[11px] sm:text-[13px] min-[1480px]:text-sm">
+          <span className="hidden sm:inline">Online </span>Tele Consultation
         </span>
-        <ChevronDown size={14} className={`hidden sm:block lg:hidden xl:block transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={14} className={`hidden sm:block transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       <AnimatePresence>
         {open && (

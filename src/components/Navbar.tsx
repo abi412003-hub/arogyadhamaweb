@@ -121,34 +121,35 @@ export default function Navbar() {
           isTransparent ? "nav-transparent" : "nav-scrolled"
         }`}
       >
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-20 md:h-24">
+        {/* Everything on one line: roomy from 1480px, closer together from 1280px, the menu button below that. */}
+        <nav className="max-w-[1560px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 h-20 md:h-24 whitespace-nowrap">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link to="/" className="flex shrink-0 items-center gap-2 min-[1480px]:gap-2.5 group">
             <img
               src={logoMark}
               alt="Arogyadhama"
-              className="w-16 h-16 md:w-20 md:h-20 object-contain"
+              className="w-12 h-12 sm:w-16 sm:h-16 min-[1480px]:w-20 min-[1480px]:h-20 object-contain"
             />
             <div className="flex flex-col leading-none">
               <span
-                className={`font-display font-bold text-xl transition-colors duration-300 ${
+                className={`font-display font-bold text-lg sm:text-xl transition-colors duration-300 ${
                   isTransparent ? "text-cream" : "text-forest"
                 }`}
               >
                 Arogyadhama
               </span>
               <span
-                className={`font-body text-[10px] tracking-widest uppercase transition-colors duration-300 ${
+                className={`font-body text-[9px] tracking-wide min-[1480px]:text-[10px] min-[1480px]:tracking-widest uppercase transition-colors duration-300 ${
                   isTransparent ? "text-gold/80" : "text-sage"
                 }`}
               >
-                S-VYASA · Prashanti Kutiram
+                S-VYASA<span className="hidden sm:inline"> · Prashanti Kutiram</span>
               </span>
             </div>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden xl:flex items-center min-[1480px]:gap-1">
             {navItems.map((item) => (
               <div
                 key={item.label}
@@ -158,7 +159,7 @@ export default function Navbar() {
               >
                 <Link
                   to={item.href}
-                  className={`flex items-center gap-0.5 px-3 py-2 rounded text-sm font-body font-semibold tracking-wide transition-colors duration-200 ${
+                  className={`flex items-center gap-0.5 px-2 min-[1480px]:px-3 py-2 rounded text-[13px] min-[1480px]:text-sm font-body font-semibold min-[1480px]:tracking-wide transition-colors duration-200 ${
                     isTransparent
                       ? "text-cream hover:text-gold drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
                       : "text-forest/80 hover:text-forest"
@@ -199,19 +200,19 @@ export default function Navbar() {
           </div>
 
           {/* CTA + Mobile toggle */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2 min-[1480px]:gap-3">
             <ConsultationMenu transparent={isTransparent} />
             {/* Only someone still signed in from before sees their account. */}
             {profile && <AccountMenu />}
             <Link
               to="/book-now"
-              className="xl:whitespace-nowrap hidden lg:block bg-gold text-forest-dark font-body font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-gold-light transition-colors shadow-gold"
+              className="hidden xl:block bg-gold text-forest-dark font-body font-semibold text-[13px] px-3.5 min-[1480px]:text-sm min-[1480px]:px-5 py-2.5 rounded-lg hover:bg-gold-light transition-colors shadow-gold"
             >
               Book Now
             </Link>
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className={`lg:hidden p-2 rounded-lg transition-colors ${
+              className={`xl:hidden p-2 rounded-lg transition-colors ${
                 isTransparent ? "text-cream hover:bg-white/10" : "text-forest hover:bg-maroon/5"
               }`}
               aria-label="Toggle menu"
@@ -230,7 +231,7 @@ export default function Navbar() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "tween", duration: 0.3 }}
-            className="lg:hidden fixed inset-0 bg-maroon-dark z-[70] flex flex-col"
+            className="xl:hidden fixed inset-0 bg-maroon-dark z-[70] flex flex-col"
           >
             <div className="flex items-center justify-between p-6 border-b border-maroon-light/30">
               <Link to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
