@@ -12,7 +12,7 @@ const PHONE = "997-287-1777";
 const NO_ANSWER = `We could not reach the hospital's system. Please try again, or call ${PHONE}.`;
 
 const INTRO: Record<ConsultationKind, string> = {
-  didi: "Speak with our Didi online for guidance on yoga, lifestyle and well-being.",
+  didi: "Speak with Dr. Nagarathna (Didi) online for guidance on yoga, lifestyle and well-being.",
   doctor: "Speak with an Arogyadhama doctor online about your health condition.",
 };
 
@@ -78,7 +78,7 @@ export default function OnlineConsultation({ kind }: { kind: ConsultationKind })
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
         <Registration key={kind} kind={kind} />
         <p className="mt-6 text-center font-body text-sm text-forest/70">
-          Looking for a {CONSULTATION_KINDS[other].title}?{" "}
+          Looking for {CONSULTATION_KINDS[other].title}?{" "}
           <Link to={`/online-consultation/${other}`} className="font-semibold text-maroon underline underline-offset-4 hover:text-gold">
             Register here
           </Link>
@@ -256,8 +256,8 @@ function Registration({ kind }: { kind: ConsultationKind }) {
             {days.cancelled
               ? `The ${title} is not available today, ${longDay(days.today)}. Patients already registered have been moved to ${longDay(days.tomorrow)} and informed by email. Please check again tomorrow for a place.`
               : days.waiting
-                ? `All ${title} places for ${longDay(days.today)} have been taken. Registration for ${longDay(days.tomorrow)} opens once today's consultations are completed. Please check again later.`
-                : `All ${title} places for ${longDay(days.today)} and ${longDay(days.tomorrow)} have been taken. Registration opens again tomorrow.`}{" "}
+                ? `All places for the ${title} on ${longDay(days.today)} have been taken. Registration for ${longDay(days.tomorrow)} opens once today's consultations are completed. Please check again later.`
+                : `All places for the ${title} on ${longDay(days.today)} and ${longDay(days.tomorrow)} have been taken. Registration opens again tomorrow.`}{" "}
             For help before then, please call{" "}
             <a href="tel:+919972871777" className="font-semibold text-maroon whitespace-nowrap">{PHONE}</a>.
           </p>

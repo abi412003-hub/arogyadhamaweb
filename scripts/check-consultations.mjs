@@ -25,6 +25,18 @@ for (const kind of ["didi", "doctor"]) {
   assert.equal(availability(kind, moved, today).cancelled, true);
   assert.equal(availability(kind, moved, tomorrow).open, tomorrow);
   assert.equal(freeSlots(kind, moved, tomorrow).length, 1);
+  // On the carry-over day the moved patients count against its four, and the next day still waits for all four.
+  const dayAfter = "2027-01-02";
+  const carried = [...moved, row(freeSlots(kind, moved, tomorrow)[0], tomorrow)];
+  assert.equal(new Set(carried.map((r) => r.name)).size, 4, "a new booking never takes a moved patient's name");
+  assert.deepEqual(availability(kind, carried, tomorrow), { today: tomorrow, tomorrow: dayAfter, todayFull: true, cancelled: false, waiting: true, open: null });
+  const carriedDone = carried.map((r) => ({ ...r, completed: true }));
+  assert.equal(availability(kind, carriedDone, tomorrow).open, dayAfter);
+  // Cancelled again on the carry-over day: the same patients move once more, and that day closes too.
+  const movedTwice = carried.map((r) => ({ ...r, day: dayAfter, movedFrom: tomorrow }));
+  assert.equal(availability(kind, movedTwice, tomorrow).open, null);
+  assert.equal(availability(kind, movedTwice, dayAfter).open, null, "four carried over fill the next day");
+  assert.equal(availability(kind, movedTwice.map((r) => ({ ...r, completed: true })), dayAfter).open, "2027-01-03");
   // The first bookings, named without their kind, still count.
   const old = [1, 2, 3].map((n) => row(`OC-${today}-${n}`, today));
   assert.deepEqual(freeSlots(kind, old, today), [slotName(kind, today, 1)]);

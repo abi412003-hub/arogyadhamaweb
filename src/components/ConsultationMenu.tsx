@@ -5,7 +5,7 @@ import { ChevronDown, ChevronRight, HeartHandshake, Stethoscope, Video } from "l
 import { Link, useLocation } from "@/lib/router-compat";
 
 export const CONSULTATION_LINKS = [
-  { to: "/online-consultation/didi", title: "Didi Consultation", sub: "Yoga and lifestyle guidance", icon: HeartHandshake },
+  { to: "/online-consultation/didi", title: "Dr. Nagarathna (Didi)", sub: "Yoga and lifestyle guidance", icon: HeartHandshake },
   { to: "/online-consultation/doctor", title: "Doctor's Consultation", sub: "Speak with our doctors", icon: Stethoscope },
 ];
 

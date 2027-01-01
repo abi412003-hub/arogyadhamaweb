@@ -1,10 +1,10 @@
 // The rules of an online consultation, shared by the form and the server. Pure: no imports.
 
-/** For each kind: four with Didi and four with a doctor. */
+/** For each kind: four with Dr. Nagarathna (Didi) and four with a doctor. */
 export const CONSULTATIONS_PER_DAY = 4;
 
 export const CONSULTATION_KINDS = {
-  didi: { type: "Didi", title: "Didi Consultation" },
+  didi: { type: "Didi", title: "Consultation with Dr. Nagarathna (Didi)" },
   doctor: { type: "Doctor", title: "Doctor's Consultation" },
 } as const;
 export type ConsultationKind = keyof typeof CONSULTATION_KINDS;
