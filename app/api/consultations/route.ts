@@ -47,7 +47,9 @@ export async function POST(req: Request) {
         error:
           made.reason === "again"
             ? "This patient is already registered for this date. Our team will contact you."
-            : "The last place for this date was just taken. Please check the date shown now and submit again.",
+            : !made.availability.open
+              ? "Registration for this date has just closed. Please see the message shown now."
+              : "The last place for this date was just taken. Please check the date shown now and submit again.",
         availability: made.availability,
       },
       { status: 409 },

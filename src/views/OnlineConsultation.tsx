@@ -89,6 +89,7 @@ export default function OnlineConsultation({ kind }: { kind: ConsultationKind })
 }
 
 function Registration({ kind }: { kind: ConsultationKind }) {
+  const { title } = CONSULTATION_KINDS[kind];
   const [days, setDays] = useState<Availability | null>(null);
   const [loadError, setLoadError] = useState("");
   const [form, setForm] = useState<ConsultationForm>({ name: "", dob: "", phone: "", email: "", address: "", concern: "" });
@@ -248,10 +249,16 @@ function Registration({ kind }: { kind: ConsultationKind }) {
       <Panel>
         <div className="py-8 text-center">
           <CalendarX size={44} className="text-maroon mx-auto mb-4" />
-          <h2 className="font-display font-bold text-forest text-2xl">Fully booked for today and tomorrow</h2>
+          <h2 className="font-display font-bold text-forest text-2xl">
+            {days.cancelled ? "Today's consultations are cancelled" : days.waiting ? "Fully booked for today" : "Fully booked for today and tomorrow"}
+          </h2>
           <p className="font-body text-forest/75 mt-3 max-w-lg mx-auto leading-relaxed">
-            All {CONSULTATION_KINDS[kind].title} places for {longDay(days.today)} and {longDay(days.tomorrow)} have been taken. Registration opens again
-            tomorrow. For help before then, please call{" "}
+            {days.cancelled
+              ? `The ${title} is not available today, ${longDay(days.today)}. Patients already registered have been moved to ${longDay(days.tomorrow)} and informed by email. Please check again tomorrow for a place.`
+              : days.waiting
+                ? `All ${title} places for ${longDay(days.today)} have been taken. Registration for ${longDay(days.tomorrow)} opens once today's consultations are completed. Please check again later.`
+                : `All ${title} places for ${longDay(days.today)} and ${longDay(days.tomorrow)} have been taken. Registration opens again tomorrow.`}{" "}
+            For help before then, please call{" "}
             <a href="tel:+919972871777" className="font-semibold text-maroon whitespace-nowrap">{PHONE}</a>.
           </p>
         </div>
